@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="#6b6b6b">
+  <title>Ticket Pilot</title>
+  <defs><clipPath id="cone"><path d="M8.2 6 H23.8 Q25.6 14 20.8 26 H11.2 Q6.4 14 8.2 6 Z"/></clipPath></defs>
+  <rect x="15.2" y="0.5" width="1.6" height="31" rx="0.8"/>
+  <path d="M8.2 6 H23.8 Q25.6 14 20.8 26 H11.2 Q6.4 14 8.2 6 Z" fill="#d59566"/>
+  <g clip-path="url(#cone)" fill="none" stroke-linecap="round">
+    <g stroke="#000" stroke-opacity="0.3" stroke-width="1.1">
+      <path d="M5 10 Q9 8.6 12 10 T19 10 T27 10"/>
+      <path d="M5 14.5 Q9 13.1 12 14.5 T19 14.5 T27 14.5"/>
+      <path d="M5 19 Q9 17.6 12 19 T19 19 T27 19"/>
+      <path d="M5 23.2 Q9 21.8 12 23.2 T19 23.2 T27 23.2"/>
+    </g>
+    <path d="M10.4 7.5 Q9 15 11.8 24.5" stroke="#fff" stroke-opacity="0.3" stroke-width="1.6"/>
+    <path d="M23 8 Q23.6 16 20.2 25" stroke="#000" stroke-opacity="0.3" stroke-width="2.2"/>
+  </g>
+  <rect x="7" y="4" width="18" height="2.2" rx="1.1"/>
+  <rect x="9.5" y="26" width="13" height="2" rx="1"/>
+  <path d="M7 30.5 H25 L23.5 28.6 H8.5 Z" opacity="0.55"/>
+</svg>

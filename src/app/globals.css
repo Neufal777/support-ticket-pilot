@@ -1,0 +1,442 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Visual language: warm-neutral "obsidian / stone / rust" palette, square corners,
+ * hairline warm borders, mono uppercase eyebrows and 6px square markers.
+ */
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), Arial, sans-serif;
+  --font-body: var(--font-geist-sans), Arial, sans-serif;
+  --font-display: var(--font-geist-sans), Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Raw palette */
+  --color-hr-obsidian: var(--hr-obsidian);
+  --color-hr-carbon: var(--hr-carbon);
+  --color-hr-concrete: var(--hr-concrete);
+  --color-hr-stone: var(--hr-stone);
+  --color-hr-signal: var(--hr-signal);
+  --color-hr-lumen: var(--hr-lumen);
+  --color-hr-coal: var(--hr-coal);
+  --color-hr-rust: var(--hr-rust);
+  --color-hr-rust-deep: var(--hr-rust-deep);
+  --color-hr-success: var(--hr-success);
+  --color-hr-alert: var(--hr-alert);
+
+  /* Mode-aware roles */
+  --color-hr-surface: var(--hr-surface);
+  --color-hr-surface-2: var(--hr-surface-2);
+  --color-hr-panel: var(--hr-panel);
+  --color-hr-ink-strong: var(--hr-ink-strong);
+  --color-hr-ink-1: var(--hr-ink-1);
+  --color-hr-ink-2: var(--hr-ink-2);
+  --color-hr-ink-3: var(--hr-ink-3);
+  --color-hr-ink-4: var(--hr-ink-4);
+  --color-hr-line: var(--hr-line);
+  --color-hr-line-strong: var(--hr-line-strong);
+  --color-hr-line-warm: var(--hr-line-warm);
+  --color-hr-border-cta: var(--hr-border-cta);
+  --color-hr-cta-solid-bg: var(--hr-cta-solid-bg);
+  --color-hr-cta-solid-fg: var(--hr-cta-solid-fg);
+  --color-hr-cta-fill: var(--hr-cta-fill);
+  --color-hr-highlight: var(--hr-highlight);
+  --color-viz-1: var(--viz-1);
+  --color-viz-2: var(--viz-2);
+  --color-viz-3: var(--viz-3);
+  --color-viz-4: var(--viz-4);
+  --color-viz-in: var(--viz-in);
+  --color-viz-out: var(--viz-out);
+
+  /* shadcn roles mapped onto the palette */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 8px 32px -12px color-mix(in srgb, var(--hr-obsidian) 18%, transparent);
+
+  --ease-hr: cubic-bezier(0.33, 0, 0.15, 1);
+  --ease-hr-soft: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+:root {
+  --radius: 0rem;
+
+  --hr-obsidian: #070707;
+  --hr-carbon: #2e2e2e;
+  --hr-concrete: #736f6a;
+  --hr-stone: #b8aea4;
+  --hr-signal: #f2f2f2;
+  --hr-white: #fff;
+  --hr-rust: #d59566;
+  --hr-rust-deep: #b06a38;
+  --hr-success: #5fa46b;
+  --hr-alert: #d9584b;
+  --hr-coal: var(--hr-obsidian);
+  --hr-lumen: var(--hr-white);
+
+  /* Light mode */
+  --hr-surface: var(--hr-white);
+  --hr-surface-2: var(--hr-signal);
+  --hr-panel: var(--hr-white);
+  --hr-highlight: color-mix(in srgb, var(--hr-signal) 70%, transparent);
+  --hr-ink-strong: var(--hr-obsidian);
+  --hr-ink-1: var(--hr-carbon);
+  --hr-ink-2: var(--hr-carbon);
+  --hr-ink-3: var(--hr-concrete);
+  --hr-ink-4: var(--hr-concrete);
+  --hr-line: #b8aea480;
+  --hr-line-strong: var(--hr-stone);
+  --hr-line-warm: var(--hr-stone);
+  --hr-border-cta: var(--hr-stone);
+  --hr-cta-solid-bg: var(--hr-obsidian);
+  --hr-cta-solid-fg: var(--hr-white);
+  --hr-cta-fill: var(--hr-stone);
+  --hr-nav-top: #fffffff5;
+
+  /* Ordinal ramp for the lifecycle phases (validated: monotone L, single hue, light end ≥ 2:1). */
+  --viz-1: #2e2e2e;
+  --viz-2: #5a5652;
+  --viz-3: #82796f;
+  --viz-4: #ada397;
+  /* Two-series pair for created (in) vs resolved (out); validated for CVD on the white surface. */
+  --viz-in: #c4743a;
+  --viz-out: #3a6ea5;
+
+  --background: var(--hr-surface);
+  --foreground: var(--hr-ink-strong);
+  --card: var(--hr-panel);
+  --card-foreground: var(--hr-ink-strong);
+  --popover: var(--hr-panel);
+  --popover-foreground: var(--hr-ink-strong);
+  --primary: var(--hr-cta-solid-bg);
+  --primary-foreground: var(--hr-cta-solid-fg);
+  --secondary: var(--hr-signal);
+  --secondary-foreground: var(--hr-ink-strong);
+  --muted: var(--hr-surface-2);
+  --muted-foreground: var(--hr-ink-3);
+  --accent: var(--hr-highlight);
+  --accent-foreground: var(--hr-ink-strong);
+  --destructive: var(--hr-alert);
+  --border: var(--hr-line);
+  --input: var(--hr-border-cta);
+  --ring: var(--hr-rust);
+}
+
+.dark {
+  --hr-surface: #12100e;
+  --hr-surface-2: #0d0c0a;
+  --hr-panel: #171512;
+  --hr-highlight: #ece8e30f;
+  --hr-ink-strong: #fdfcf4;
+  --hr-ink-1: #c7beb2;
+  --hr-ink-2: #b0a79c;
+  --hr-ink-3: #9c9288;
+  --hr-ink-4: #8f867b;
+  --hr-line: #ece8e31a;
+  --hr-line-strong: #ece8e329;
+  --hr-line-warm: #ece8e34d;
+  --hr-border-cta: #736f6a;
+  --hr-cta-solid-bg: #fdfcf4;
+  --hr-cta-solid-fg: #12100e;
+  --hr-cta-fill: var(--hr-stone);
+  --hr-nav-top: #12100ef2;
+  --viz-1: #fdfcf4;
+  --viz-2: #c7beb2;
+  --viz-3: #9c9288;
+  --viz-4: #6e665d;
+  --viz-in: #c47a45;
+  --viz-out: #5a8ccc;
+  --hr-signal: #24211d;
+  --hr-lumen: #171512;
+  --hr-coal: #fdfcf4;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background font-body text-foreground;
+    letter-spacing: -0.01em;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+  h1 {
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  h2 {
+    letter-spacing: -0.025em;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--hr-rust) 35%, transparent);
+  }
+}
+
+@layer components {
+  /* Sticky bars (header, filter rows): mostly opaque surface with a strong frosted blur. */
+  .hr-frost {
+    background: color-mix(in srgb, var(--hr-surface) 90%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
+    backdrop-filter: blur(24px) saturate(1.5);
+  }
+  /* Mono uppercase label ("DO THE WORK", "BY INDUSTRY"…) */
+  .hr-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--hr-ink-3);
+  }
+
+  /* Small solid square marker */
+  .hr-sq {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    background: var(--hr-rust);
+  }
+
+  /* Dot-grid canvas used behind illustrative frames */
+  .hr-dots {
+    background-image: radial-gradient(color-mix(in srgb, var(--hr-stone) 22%, transparent) 0.8px, transparent 0.8px);
+    background-size: 12px 12px;
+  }
+
+  /* Underline that draws in from the left on hover */
+  .hr-underline {
+    position: relative;
+  }
+  .hr-underline::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 300ms var(--ease-hr);
+  }
+  .group:hover .hr-underline::after,
+  .hr-underline:hover::after,
+  .hr-underline[data-active="true"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  /* Siblings dim while one link is hovered */
+  .hr-hover-dim a,
+  .hr-hover-dim button {
+    transition:
+      opacity 0.35s var(--ease-hr),
+      color 0.35s var(--ease-hr);
+  }
+  .hr-hover-dim:has(a:hover, button:hover) a:not(:hover),
+  .hr-hover-dim:has(a:hover, button:hover) button:not(:hover) {
+    opacity: 0.4;
+  }
+
+  /* Chip whose rust border draws around it on hover */
+  .hr-chip-draw {
+    position: relative;
+  }
+  .hr-chip-draw::before,
+  .hr-chip-draw::after {
+    content: "";
+    box-sizing: border-box;
+    pointer-events: none;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+    transition:
+      width 0.12s linear,
+      height 0.12s linear,
+      opacity 0.12s linear;
+  }
+  .hr-chip-draw::before {
+    border-top: 1px solid var(--hr-rust);
+    border-right: 1px solid var(--hr-rust);
+    top: 0;
+    left: 0;
+  }
+  .hr-chip-draw::after {
+    border-bottom: 1px solid var(--hr-rust);
+    border-left: 1px solid var(--hr-rust);
+    bottom: 0;
+    right: 0;
+  }
+  .hr-chip-draw:hover::before {
+    opacity: 1;
+    width: 100%;
+    height: 100%;
+    transition:
+      opacity 10ms linear,
+      width 0.14s linear,
+      height 0.14s linear 0.14s;
+  }
+  .hr-chip-draw:hover::after {
+    opacity: 1;
+    width: 100%;
+    height: 100%;
+    transition:
+      opacity 10ms linear 0.28s,
+      width 0.14s linear 0.28s,
+      height 0.14s linear 0.42s;
+  }
+
+  /* Headline that fades from ink into the accent */
+  .hr-headline-gradient {
+    background-image: linear-gradient(90deg, var(--hr-ink-strong) 30%, var(--hr-concrete));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-block: 0.08em;
+    margin-block: -0.08em;
+  }
+  .dark .hr-headline-gradient {
+    background-image: linear-gradient(90deg, var(--hr-ink-strong) 30%, var(--hr-stone));
+  }
+
+  /* Rust inset bar on autofilled / focused hero inputs */
+  .hr-field:focus {
+    box-shadow: inset 2px 0 0 var(--hr-rust);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hr-underline::after,
+    .hr-chip-draw::before,
+    .hr-chip-draw::after,
+    .hr-hover-dim a,
+    .hr-hover-dim button {
+      transition: none;
+    }
+  }
+}
+
+@keyframes hr-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes hr-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Console: a thin scrollbar on a transparent track; the thumb is faint and brightens while the log is hovered. */
+.term-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff1f transparent;
+  scrollbar-gutter: stable;
+}
+.term-scroll:hover {
+  scrollbar-color: #ffffff4d transparent;
+}
+.term-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+.term-scroll::-webkit-scrollbar-track,
+.term-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+.term-scroll::-webkit-scrollbar-thumb {
+  background: #ffffff1f;
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+.term-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: #ffffff4d;
+}
+.term-scroll::-webkit-scrollbar-thumb:active {
+  background-color: #c5f36b99;
+}
+
+/*
+ * Every scroll area inside the page: thin, transparent track, a faint thumb that only firms up while the area is
+ * hovered. Zero specificity (:where), so a component's own rule (.term-scroll, [scrollbar-width:none]) still wins.
+ * The page's own scrollbar (html) is left to the browser.
+ */
+:where(body *) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--hr-ink-3) 22%, transparent) transparent;
+}
+:where(body *):hover {
+  scrollbar-color: color-mix(in srgb, var(--hr-ink-3) 45%, transparent) transparent;
+}
+:where(body *)::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+:where(body *)::-webkit-scrollbar-track,
+:where(body *)::-webkit-scrollbar-corner {
+  background: transparent;
+}
+:where(body *)::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--hr-ink-3) 22%, transparent);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+:where(body *):hover::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--hr-ink-3) 45%, transparent);
+}
+:where(body *)::-webkit-scrollbar-thumb:active {
+  background-color: color-mix(in srgb, var(--hr-rust) 70%, transparent);
+}
