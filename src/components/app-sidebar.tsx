@@ -34,38 +34,18 @@ import { useLive } from "./live-provider";
 import { NeedsYouNotifier } from "./needs-you-notifier";
 import { Sq } from "./status";
 
-/** Ticket Pilot mark: a döner kebab spit — the meat cone on its skewer, cap, plate and drip tray. */
+/** Ticket Pilot mark: a döner spit in isometric view — the heating panel, the stacked meat cone, the knife. Same drawing as public/logo.svg. */
+const MARK = "<defs><clipPath id=\"__ID__\"><path d=\"M18.5,18 Q17.70,20.90 20.10,23.80 Q19.30,26.70 21.70,29.60 Q20.90,32.50 23.30,35.40 Q22.50,38.30 24.90,41.20 Q24.10,44.10 26.50,47.00 A7.5,4.33 0 0 0 41.5,47 Q43.90,44.10 43.10,41.20 Q45.50,38.30 44.70,35.40 Q47.10,32.50 46.30,29.60 Q48.70,26.70 47.90,23.80 Q50.30,20.90 49.50,18.00 A15.5,8.95 0 0 1 18.5,18 Z\"/></clipPath></defs><path d=\"M17,9.5 L7,15.3 L7,47.3 L17,41.5 Z\" fill=\"#2a2f36\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M15.6,15.5 L8.4,19.7\" stroke=\"#f08a3c\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M15.6,21.5 L8.4,25.7\" stroke=\"#f08a3c\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M15.6,27.5 L8.4,31.7\" stroke=\"#f08a3c\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M15.6,33.5 L8.4,37.7\" stroke=\"#f08a3c\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M15.6,39.5 L8.4,43.7\" stroke=\"#f08a3c\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M34,52 L47,56.2 L34,60.4 L21,56.2 Z\" fill=\"currentColor\" fill-opacity=\"0.14\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><line x1=\"34\" y1=\"5\" x2=\"34\" y2=\"57\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M18.5,18 Q17.70,20.90 20.10,23.80 Q19.30,26.70 21.70,29.60 Q20.90,32.50 23.30,35.40 Q22.50,38.30 24.90,41.20 Q24.10,44.10 26.50,47.00 A7.5,4.33 0 0 0 41.5,47 Q43.90,44.10 43.10,41.20 Q45.50,38.30 44.70,35.40 Q47.10,32.50 46.30,29.60 Q48.70,26.70 47.90,23.80 Q50.30,20.90 49.50,18.00 A15.5,8.95 0 0 1 18.5,18 Z\" fill=\"#cf7440\"/><g clip-path=\"url(#__ID__)\"><rect x=\"36\" y=\"0\" width=\"30\" height=\"64\" fill=\"#a4501f\"/><rect x=\"15.5\" y=\"0\" width=\"7\" height=\"64\" fill=\"#eba673\"/><path d=\"M18.10,23.80 A15.90,9.18 0 0 0 49.90,23.80\" fill=\"none\" stroke=\"#8a3f17\" stroke-width=\"1.6\"/><path d=\"M19.70,29.60 A14.30,8.26 0 0 0 48.30,29.60\" fill=\"none\" stroke=\"#8a3f17\" stroke-width=\"1.6\"/><path d=\"M21.30,35.40 A12.70,7.33 0 0 0 46.70,35.40\" fill=\"none\" stroke=\"#8a3f17\" stroke-width=\"1.6\"/><path d=\"M22.90,41.20 A11.10,6.41 0 0 0 45.10,41.20\" fill=\"none\" stroke=\"#8a3f17\" stroke-width=\"1.6\"/></g><ellipse cx=\"34\" cy=\"18\" rx=\"15.5\" ry=\"8.95\" fill=\"#8a3f17\"/><ellipse cx=\"32.5\" cy=\"17.4\" rx=\"11.5\" ry=\"6.64\" fill=\"#cf7440\"/><path d=\"M18.5,18 Q17.70,20.90 20.10,23.80 Q19.30,26.70 21.70,29.60 Q20.90,32.50 23.30,35.40 Q22.50,38.30 24.90,41.20 Q24.10,44.10 26.50,47.00 A7.5,4.33 0 0 0 41.5,47 Q43.90,44.10 43.10,41.20 Q45.50,38.30 44.70,35.40 Q47.10,32.50 46.30,29.60 Q48.70,26.70 47.90,23.80 Q50.30,20.90 49.50,18.00 A15.5,8.95 0 0 1 18.5,18 Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/><line x1=\"34\" y1=\"5\" x2=\"34\" y2=\"18\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><ellipse cx=\"34\" cy=\"6\" rx=\"3.8\" ry=\"2.19\" fill=\"currentColor\"/><g transform=\"translate(-6.5 -2.5) rotate(20 50.5 28)\"><path d=\"M48.5,20.5 L52.6,20.5 L52.6,36 Q50.6,38.5 48.5,36 Z\" fill=\"#ffffff\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><rect x=\"48\" y=\"13\" width=\"5.1\" height=\"8\" rx=\"1.6\" fill=\"#c2541b\" stroke=\"currentColor\" stroke-width=\"1.5\"/></g>";
+
 function Mark({ className }: { className?: string }) {
-  const clip = `kebab-${useId().replace(/:/g, "")}`;
-  const cone = "M8.2 6 H23.8 Q25.6 14 20.8 26 H11.2 Q6.4 14 8.2 6 Z";
+  const id = `tp-mark-${useId().replace(/:/g, "")}`;
   return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("size-[30px]", className)} fill="currentColor">
-      <defs>
-        <clipPath id={clip}>
-          <path d={cone} />
-        </clipPath>
-      </defs>
-      {/* skewer */}
-      <rect x="15.2" y="0.5" width="1.6" height="31" rx="0.8" />
-      {/* meat cone */}
-      <path d={cone} fill="var(--hr-rust)" />
-      <g clipPath={`url(#${clip})`} fill="none" strokeLinecap="round">
-        {/* stacked layers */}
-        <g stroke="#000" strokeOpacity="0.3" strokeWidth="1.1">
-          <path d="M5 10 Q9 8.6 12 10 T19 10 T27 10" />
-          <path d="M5 14.5 Q9 13.1 12 14.5 T19 14.5 T27 14.5" />
-          <path d="M5 19 Q9 17.6 12 19 T19 19 T27 19" />
-          <path d="M5 23.2 Q9 21.8 12 23.2 T19 23.2 T27 23.2" />
-        </g>
-        {/* shine and grilled edge */}
-        <path d="M10.4 7.5 Q9 15 11.8 24.5" stroke="#fff" strokeOpacity="0.3" strokeWidth="1.6" />
-        <path d="M23 8 Q23.6 16 20.2 25" stroke="#000" strokeOpacity="0.3" strokeWidth="2.2" />
-      </g>
-      {/* top cap, bottom plate, drip tray */}
-      <rect x="7" y="4" width="18" height="2.2" rx="1.1" />
-      <rect x="9.5" y="26" width="13" height="2" rx="1" />
-      <path d="M7 30.5 H25 L23.5 28.6 H8.5 Z" opacity="0.55" />
-    </svg>
+    <svg
+      viewBox="0 0 64 64"
+      aria-hidden="true"
+      className={cn("size-[34px]", className)}
+      dangerouslySetInnerHTML={{ __html: MARK.replaceAll("__ID__", id) }}
+    />
   );
 }
 
