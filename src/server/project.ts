@@ -7,13 +7,40 @@ import { DATA_DIR } from "./fsutil";
 import { DEFAULT_PROMPTS } from "./default-prompts";
 
 /**
- * Where the project profile lives: $TICKET_PILOT_PROJECT, else data/project.json (git-ignored). Each person keeps
- * their own copy, outside the repository.
+ * Where the project profile lives: $TICKET_PILOT_PROJECT, else data/project.jsonc or data/project.json (git-ignored).
+ * Each person keeps their own copy, outside the repository.
  */
 export function projectFile(): string {
   const env = process.env.TICKET_PILOT_PROJECT?.trim();
   if (env) return path.resolve(env.replace(/^~(?=$|\/)/, os.homedir()));
-  return path.join(DATA_DIR, "project.json");
+  const jsonc = path.join(DATA_DIR, "project.jsonc");
+  return fs.existsSync(jsonc) ? jsonc : path.join(DATA_DIR, "project.json");
+}
+
+/** JSON with comments: `// …` and `/* … *\/` outside strings and trailing commas are allowed. */
+export function parseJsonc(text: string): unknown {
+  let out = "";
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') {
+      // Copy a whole string, escapes included, so "//" inside a URL stays.
+      let j = i + 1;
+      while (j < text.length && text[j] !== '"') j += text[j] === "\\" ? 2 : 1;
+      out += text.slice(i, j + 1);
+      i = j;
+    } else if (ch === "/" && text[i + 1] === "/") {
+      while (i < text.length && text[i] !== "\n") i++;
+      out += "\n";
+    } else if (ch === "/" && text[i + 1] === "*") {
+      const end = text.indexOf("*/", i + 2);
+      i = end < 0 ? text.length : end + 1;
+    } else {
+      // A trailing comma before } or ] (strings were copied whole, so the tail of `out` is never inside one).
+      if (ch === "}" || ch === "]") out = out.replace(/,(\s*)$/, "$1");
+      out += ch;
+    }
+  }
+  return JSON.parse(out);
 }
 
 function isObject(v: unknown): v is Record<string, unknown> {
@@ -56,7 +83,7 @@ export function project(): ProjectProfile {
   let error: string | undefined;
   if (mtimeMs >= 0) {
     try {
-      profile = deepMerge(DEFAULT_PROJECT, JSON.parse(fs.readFileSync(file, "utf8")));
+      profile = deepMerge(DEFAULT_PROJECT, parseJsonc(fs.readFileSync(file, "utf8")));
       loaded = true;
     } catch (e) {
       // Keep the last good profile rather than silently falling back to the generic one.

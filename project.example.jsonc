@@ -1,0 +1,323 @@
+// Ticket Pilot project profile: a complete example with made-up data ("Acme").
+//
+// The profile is everything that ties Ticket Pilot to one team: Jira fields and statuses, the internal platform that
+// knows production, which folders a fix may change, how Jira comments are written, and the text of every prompt.
+//
+// How to use it:
+//   1. Copy this file OUTSIDE the repository (it usually names internal hosts and people), or to
+//      data/project.jsonc, which is git-ignored.
+//   2. Edit it. Every key is optional: what you leave out keeps the generic default (src/lib/project.ts,
+//      src/server/settings.ts and src/server/default-prompts.ts). Delete what you do not need.
+//   3. Point Ticket Pilot at it:  export TICKET_PILOT_PROJECT=~/acme/ticket-pilot-profile.jsonc
+//      (without the variable it reads data/project.jsonc, then data/project.json).
+// The file is re-read a couple of seconds after it changes; no restart needed. Comments and trailing commas are fine.
+//
+// Placeholders: {single} braces are filled by code (URLs, comment texts); {{double}} braces are prompt-template
+// variables. {mentions} is special: it becomes the @mentions of the people on a Jira ticket.
+{
+  // ---------------------------------------------------------------- identity
+  "name": "Acme", // Shown in the dashboard.
+  "repoLabel": "acme-api", // How people call the code repository.
+  "tagline": "From Jira ticket to verified fix in production",
+
+  // ---------------------------------------------------------------- settings
+  // Defaults for anything in the Settings page. What each person saves there still wins and goes to
+  // data/settings.json. Never put secrets here (API keys, tokens): each person enters their own in Settings.
+  "settings": {
+    "repoPath": "~/code/acme-api", // Main checkout of the repository. "~" = your home folder.
+    "worktreesDir": "~/code/ticket-pilot-worktrees", // One git worktree per ticket is created here.
+    "memoryDir": "~/code/acme-notes", // Knowledge base Claude reads (MEMORY.md index + notes). Empty = none.
+    "claude": {
+      "model": "claude-opus-5-5", // Model of the main stages.
+      "effort": "high", // low | medium | high | xhigh | max
+      "permissionMode": "default", // Claude Code permission mode of each session.
+      "autoAllowTools": ["Read", "Glob", "Grep", "TodoWrite", "Skill", "ToolSearch", "LSP"], // Never ask for these.
+      "autoAllowAll": false, // true = approve every tool call (never questions, decisions or Jira comments).
+    },
+    "jira": {
+      "baseUrl": "https://acme.atlassian.net",
+      "syncMinutes": 5, // How often each open ticket is re-read.
+      "claudeSyncMinutes": 30, // Same, when there is no API token and Claude reads Jira instead.
+      "claudeSyncModel": "claude-haiku-5-5", // Light model for status checks and comment drafts.
+      "newPollMinutes": 2, // Triage desk: how often to look for new tickets.
+      "newJql": "project = HELP AND status = \"To Do\" ORDER BY created DESC", // Triage desk: what "new" means.
+      "triageConcurrency": 2, // Triage desk: tickets triaged at once.
+      "bankContact": "Dana Vendor-Liaison", // Added to a comment that asks to talk to the vendor (see comments.asksVendorPattern).
+      "bankContactReplaces": ["Old Liaison"], // Names removed from the mentions when bankContact is added.
+      "fallbackMention": "Sam Support", // Tagged when a ticket has nobody else to tag.
+    },
+    "github": {
+      "owner": "acme",
+      "repo": "acme-api",
+      "baseBranch": "main",
+      "codexLogin": "chatgpt-codex-connector", // GitHub login of the Codex reviewer bot.
+      "codexTimeoutMin": 30, // Wait this long for Codex before asking it once more.
+      "mergeMethod": "squash", // squash | merge | rebase
+      "reviewers": ["acme-reviewer"], // GitHub logins asked to review every PR.
+      "autoMerge": false, // Merge by itself once a human approved and CI is not failing.
+    },
+    "slack": { "reviewer": "Alex Reviewer" }, // Slack name that gets a DM with each PR link. Empty = none.
+    "proactive": { "enabled": false, "hour": 8 }, // Daily hunt (needs prompts.hunt): on/off and the hour it runs.
+    "billing": {
+      "seatEurPerMonth": 0, // Price of the Claude seat, for the cost estimate. 0 = no estimate.
+      "resetWeekday": 1, // Weekly usage reset: weekday (0 = Sunday) and hour.
+      "resetHour": 10,
+      "ticketBudgetEur": 0, // Ask before a ticket's estimated cost passes this. 0 = no limit.
+    },
+    "platform": { "baseUrl": "https://ops.acme.internal" }, // Base URL of the platform described below.
+    "teamStats": {
+      "jql": "project = HELP", // Tickets read for the reporting pages.
+      "syncMinutes": 30,
+      "defaultTypes": ["Support"], // Issue types shown first.
+    },
+    "followUp": {
+      "reauthJql": "project = HELP AND status = \"Waiting for Customer\" AND comment ~ \"re-authorise\"", // Tickets waiting on a re-authorisation. Empty = only the pipeline's own.
+      "checkMinutes": 15,
+    },
+    "deploy": {
+      "kubeContext": "acme-prod", // kubectl context that can READ production (Ticket Pilot never deploys).
+      "namespace": "production",
+      "imageMap": { "services": "api" }, // Top-level folder changed → image whose rollout proves the fix is live.
+      "timeoutMin": 90,
+    },
+    "pipeline": {
+      "deployWaitMin": 5, // Fixed wait after the merge when the cluster cannot be read.
+      "refreshYears": 5, // Window of the production refresh.
+      "maxTestIterations": 3, // Fix ↔ test rounds before asking you.
+      "verifyTimeoutMin": 120, // Wait for the refresh tasks this long.
+      "pollSeconds": 60, // Codex, merge, deploy and refresh waits.
+      "maxProductionIterations": 2, // Production rounds before asking you.
+      "recheckHours": 12, // Blocked tickets: how often Claude re-investigates.
+      "recheckDays": 14, // Blocked tickets: ask whether to keep checking after this.
+      "reauthCheckMinutes": 30, // Re-authorisation waits: how often the platform is checked.
+      "stallMinutes": 15, // Watchdog: Claude silent this long = stalled.
+      "stallFactor": 3, // Watchdog: a stage this many times slower than its median = slow.
+      "relatedCheck": true, // Look for related tickets and PRs before the triage.
+      "relatedAutoStart": false, // Start a pipeline on related tickets by itself.
+      "relatedMax": 3,
+      "commentReview": true, // Claude reads new Jira comments and recommends what to do.
+      "autoIgnoreComments": true, // Close the card when Claude recommends ignoring a comment.
+      "learnings": true, // Propose a knowledge-base note when a ticket is resolved.
+      "coverage": true, // Coverage pass (only when paths.coverageDocument is set).
+      "coverageModel": "claude-sonnet-5-5",
+    },
+  },
+
+  // ---------------------------------------------------------------- jira
+  "jira": {
+    "keyExample": "HELP-123", // Used in placeholders and error messages.
+    "projectKey": "HELP", // Project of the support tickets (queue, related tickets, reports, tickets the hunt opens).
+    "issueType": "Support", // Issue type of the support tickets. Empty = every type.
+    // Custom field ids. Each one is optional: a field left out is simply not read or written.
+    // Find them in Jira → Settings → Issues → Custom fields, or in /rest/api/3/field.
+    "fields": {
+      "connection": "customfield_10001", // Connection / account ids of the ticket.
+      "bank": "customfield_10002", // The component / vendor / integration the ticket is about.
+      "client": "customfield_10003", // The customer.
+      "incidentType": "customfield_10004", // Select field filled by the triage desk.
+      "techOwner": "customfield_10005", // User field: set to you when you pick a ticket.
+      "techSupport": "customfield_10006", // User field: set to you when you triage a ticket.
+      "bankSca": "customfield_10007", // Select field: whether the connection needs SCA / 2FA.
+    },
+    // Regexes with ONE capture group that find connection ids in a ticket's text (flags "gi").
+    "connectionPatterns": [
+      "account[ _-]?id\\s*[:=]?\\s*`?([a-z0-9]{12})\\b",
+      "ops\\.acme\\.internal\\/accounts\\/([a-z0-9]{12})\\b",
+    ],
+    // Status names of your Jira workflow, exactly as Jira shows them.
+    "statuses": {
+      "waitingForCustomer": "Waiting for Customer", // Where a ticket goes after a comment that asks something.
+      "finance": "Finance Review", // Hands a ticket to a specialist team. Empty = none.
+      "financePatterns": ["finance review", "waiting for finance"], // Regexes that find it among the transitions.
+      "done": "Done",
+      "new": "To Do", // Triage desk: where new tickets wait…
+      "triage": "Triage", // …where they go while being triaged…
+      "backlog": "Backlog", // …and where they go after.
+      "ready": "Selected for Development", // "Up next" picks from here first. Empty = Backlog only.
+      "inProgress": "In Progress", // Where a picked ticket goes.
+      "waitingOnOthers": "waiting for customer|waiting for finance|info request", // Regex: waiting on someone outside the team.
+    },
+    "botPattern": "automation for jira|\\bbot\\b", // Regex on a comment author: not a person.
+    "reauthCommentPattern": "re-?auth|re-?authoris", // Regex: a comment asking the end user to re-authenticate.
+  },
+
+  // ---------------------------------------------------------------- connections
+  // A "connection" is whatever a ticket is about in production: an account, a tenant, a job, an integration…
+  "connections": {
+    "idPattern": "^[a-z0-9]{12}$", // A valid id.
+    "idDescription": "12-char account ids", // How prompts describe it.
+    "mentionPattern": "[0-9]", // Optional: an id found in free text must also match this (skips plain words).
+  },
+
+  // ---------------------------------------------------------------- platform
+  // The internal service that knows production: each connection's recent tasks / runs, and a way to re-run them.
+  // Remove this whole block if you have none: the Context and Refresh stages are then skipped.
+  "platform": {
+    "label": "Ops console", // Name shown in the dashboard.
+    "headers": { "X-Client": "ticket-pilot" }, // Extra headers on every call (no secrets: this file is shared).
+    // Links. Placeholders: {baseUrl} {token} {taskId} {traceId} {startTs} {endTs} (epoch seconds, ±5 minutes).
+    "connectionUrl": "{baseUrl}/accounts/{token}",
+    "taskLogUrl": "{baseUrl}/jobs/{taskId}/log",
+    "traceUrl": "https://tracing.acme.internal/trace/{traceId}?from={startTs}&to={endTs}",
+    "taskLogLabel": "Log",
+    "traceLabel": "Trace",
+    // Calls. A body string that is exactly "{tokens}", "{banks}" or "{size}" keeps its type (array / number).
+    "searchTasks": {
+      // Newest tasks of some connections. Variables: {token} {tokens} {size}
+      "method": "POST",
+      "path": "/api/jobs/search",
+      "body": { "account_ids": "{tokens}", "order": "desc", "size": "{size}" },
+    },
+    "searchTasksByBank": {
+      // Newest tasks of a whole component. Variables: {bank} {banks} {size}
+      "method": "POST",
+      "path": "/api/jobs/search",
+      "body": { "integration_in": "{banks}", "order": "desc", "size": "{size}" },
+    },
+    "refresh": {
+      // Re-run connections in production (the only write to production). Variables: {tokens} {start} (YYYY-MM-DD)
+      "method": "POST",
+      "path": "/api/jobs/rerun",
+      "body": { "account_ids": "{tokens}", "from": "{start}" },
+    },
+    "health": [
+      // Settings → Test: every call must answer 2xx.
+      { "method": "GET", "path": "/health" },
+    ],
+    "healthText": "Ops console OK, status {status0}", // {status0} = "status" field of the first health answer.
+    "itemsPath": "items", // Where the task list is in a search answer.
+    // Where each task field is in an answer (dot paths).
+    "task": {
+      "id": "id",
+      "type": "kind",
+      "status": "state",
+      "resultStatus": "result.code",
+      "driver": "integration.name",
+      "startAt": "started_at",
+      "endAt": "ended_at",
+      "errors": "result.errors",
+      "sca": "result.extra.sca",
+      "traceId": "meta.trace_id",
+      "limits": "meta.limits",
+      "token": "meta.account_id",
+      "bank": "meta.integration",
+      "companyId": "meta.company_id",
+      "alias": "meta.alias",
+    },
+    "runningStatuses": ["queued", "running"], // Task statuses that mean "still running".
+    "finishedStatus": "finished", // Status of a task that ended.
+    "okResults": ["ok", "partial_ok"], // Results that mean the run went fine.
+    "runningResult": "in_progress", // Result of a run still going.
+    "needsAuthResults": ["needs_login"], // Results that mean the end user must authenticate again.
+    "needsAuthPattern": "needs_login|mfa_required", // Same, as a regex on "result status errors".
+    "waitsForUserPattern": "needs_login|mfa_required|otp", // The run only waits for the end user: not a failure.
+  },
+
+  // ---------------------------------------------------------------- scope
+  "scope": {
+    // Regex on a repo path: group 1 = the folder a fix may change, group 2 = the component name.
+    // Every file a fix touches outside that folder is reverted. Remove it to allow any file.
+    "folderPattern": "^(services/([^/]+))/",
+    "folderHint": "the service's own folder (services/<name>/)", // The same, for people and prompts.
+    "componentsRoot": "services", // Folder that holds every component, for "related work".
+    "idExample": "billing",
+  },
+
+  // ---------------------------------------------------------------- naming
+  // How component names are read from ticket titles such as "[us:billing:files] Export empty".
+  "naming": {
+    "noiseWords": ["us", "usa", "uk", "eu", "api", "web", "app"], // Tag words that are not the name.
+    "datafeedWords": ["files", "sftp"], // Words that mean the file-based variant.
+    "datafeedSuffix": "files", // Folder suffix of that variant ("billingfiles"). Empty = none.
+    "stemSuffixes": ["files", "sftp"], // Endings dropped to group variants of one component.
+  },
+
+  // ---------------------------------------------------------------- deploy
+  "deploy": {
+    "defaultFolder": "services", // Assumed when a ticket changed nothing.
+    "defaultImage": "api", // Image checked when none is known.
+  },
+
+  // ---------------------------------------------------------------- paths (relative to the repo / worktree)
+  "paths": {
+    "artefacts": "tmp/tickets/{key}/", // Per-ticket files Claude writes; the only ones a comment can attach. Git-ignore it.
+    "hunt": "tmp/hunt/{day}/", // Daily hunt working files.
+    "coverageDocument": "docs/coverage.json", // Document every component change must update. Empty = no coverage pass.
+  },
+
+  // ---------------------------------------------------------------- comments
+  "comments": {
+    // Rules every Claude session gets, and every drafted Jira comment follows. String or array of lines.
+    "rules": [
+      "Every Jira comment is written by ONE person, Jamie, in their name:",
+      "- First person singular, always (\"I checked\", \"I will let you know\"). Never \"we\".",
+      "- Short, plain and friendly; no file names, field names, task ids, commits or code.",
+      "- When the customer has to sign in again, say \"re-authorise the account\".",
+      "- Nothing is posted without Jamie's approval of the exact text.",
+    ],
+    // How a comment is drafted. {{rules}} inserts the rules above.
+    "style": [
+      "{{rules}}",
+      "",
+      "Write it the way a teammate writes on a support ticket: natural and short (2–4 sentences).",
+      "Start with \"Hi {mentions},\" ({mentions} becomes the @mentions of the people on the ticket).",
+      "If what is left needs the finance team, say in one or two sentences what they have to look at and set",
+      "\"needsFinance\": true.",
+    ],
+    "greeting": "Hi {mentions}, ", // Added to a draft that does not start with a greeting.
+    "greetingPattern": "^(hi|hello)\\b", // Regex: the draft already starts with one.
+    "stripChars": "", // Characters a comment may not contain (e.g. "¿¡").
+    "singularFirstPersonEs": false, // Reject Spanish first-person-plural drafts ("hemos", "nuestro"…).
+    // Phrases a comment must never contain: a regex, its flags and what to say instead.
+    "forbiddenPhrases": [
+      { "pattern": "two[- ]factor|second factor", "flags": "gi", "message": "say \"re-authorise the account\"" },
+    ],
+    // Regex: the comment asks someone to talk to the vendor (then settings.jira.bankContact is tagged).
+    "asksVendorPattern": "(ask|contact|check with)[^.?!]{0,40}(vendor|partner)",
+    "locale": "en-US", // Dates written in comments.
+    "timeZone": "America/New_York",
+    // Fixed comment texts.
+    "texts": {
+      "verifiedFallback": "Hi {mentions}, the fix is live and I checked it: it works now. I will close this once you confirm.",
+      "blockedFallback": "Hi {mentions}, what is left cannot be fixed in the code. Could you ask the customer for more details? I will keep it on hold until then.",
+      "monitoring": "Hi {mentions}, the fix is live. I am watching the next runs and will confirm here as soon as one goes through.",
+      "monitorOk": "Hi {mentions}, since the fix went out I have seen runs going through (the first one on {when}). I consider it solved.",
+      "reauth": "Hi {mentions}, {shipped}the account needs to be re-authorised. Could you ask the customer to do it? I will check again afterwards.",
+      "reauthShipped": "the fix is live, but ", // Inserted as {shipped} above when the fix was merged.
+      "wrongReauthNote": "please ignore my previous comment asking for a re-authorisation, it was a mistake.",
+      "dateTime": "{date} at {time}", // Shape of {when}.
+      "rewriteHint": "Rewrite the whole comment so it follows the rules, then try again.", // Told to Claude when a comment is rejected.
+    },
+  },
+
+  // ---------------------------------------------------------------- prompts
+  // Replace any prompt template by name. The names and their variables are listed at the top of
+  // src/server/default-prompts.ts: system, jiraBlock, memberBlock, groupBlock, contextConnection, triage, related,
+  // commentReview, learning, scopeRule, fix, test, coverage, coverageCommit, codex, statusChoice, verify,
+  // intakeAgent, customerNotice, jiraStatus, jiraUpdate, reinvestigate, resolveConflicts, noticeRevise,
+  // noticeRewrite, noticeDraft, jiraTriage, hunt.
+  // Syntax: {{var}}, {{#flag}}…{{/flag}} (when set), {{^flag}}…{{/flag}} (when not set). String or array of lines.
+  "prompts": {
+    "coverageCommit": "[{{driver}}] {{verb}} the coverage document ({{key}})",
+    // "hunt" has no default: the daily hunt (Proactive page) runs only when you define it. It must write the JSON
+    // result file src/server/proactive.ts reads; start from that file before writing one.
+  },
+
+  // ---------------------------------------------------------------- ui
+  "ui": {
+    "eyebrow": "Acme support", // Small label above the Tickets title.
+    "description": "Paste Jira keys: Claude gathers the context, fixes and tests the change, opens the PR and checks production.",
+    "keysPlaceholder": "HELP-123, HELP-124 …",
+    "jointPlaceholder": "HELP-1, HELP-2 and HELP-3 are the same failure.\nOne joint triage, one fix, test all three and answer on each ticket.",
+    "stack": ["Jira", "Ops console", "GitHub", "Codex", "Slack", "Claude"], // Systems listed in the footer.
+    "owner": "Acme", // "© <year> Acme" in the footer. Empty = none.
+    // Replace the hint of any stage: intake, workspace, context, triage, fix, test, pr, codex, merge, deploy, refresh, verify.
+    "stageHints": {
+      "context": "Ops console jobs and traces",
+      "refresh": "Re-run the account in production",
+    },
+    "kubeContextPlaceholder": "acme-prod",
+    "emailPlaceholder": "you@acme.example",
+    "reportLanguage": "en", // Client report on the Clients page: "en" or "es".
+  },
+}

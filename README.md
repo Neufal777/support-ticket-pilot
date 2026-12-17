@@ -252,7 +252,7 @@ All of Ticket Pilot's own state lives in `data/` inside this repo's folder. It i
 |---|---|
 | `data/ticket-pilot.db` (+ `-wal`, `-shm`) | SQLite, the main store. See the tables below. |
 | `data/settings.json` | Your own settings (what differs from the defaults and the profile), **including the four secrets in plain text**. |
-| `data/project.json` | The project profile, if you keep it here instead of `TICKET_PILOT_PROJECT`. |
+| `data/project.jsonc` or `data/project.json` | The project profile, if you keep it here instead of `TICKET_PILOT_PROJECT`. |
 | `data/pause.json` | The pause switch and the tickets it stopped. |
 | `data/triage.json` | The Triage desk's items and reports. |
 | `data/proactive.json` | Proactive proposals and their state. |
@@ -347,12 +347,12 @@ A profile is one JSON file with everything that ties Ticket Pilot to your team. 
 
 ```bash
 export TICKET_PILOT_PROJECT=~/my-team/ticket-pilot-profile.json   # read first
-# or copy it to data/project.json (git-ignored)                   # read otherwise
+# or copy it to data/project.jsonc (git-ignored)                  # read otherwise
 ```
 
 Without a profile Ticket Pilot runs with generic defaults: no platform (Context and Refresh are skipped), no folder scope, English comments, generic prompts. The file is re-read when it changes; a file that does not parse is reported in Settings → Platform and the last good one is kept.
 
-Start from [`project.example.json`](project.example.json). Every key is optional and is merged over the defaults in [`src/lib/project.ts`](src/lib/project.ts):
+Start from [`project.example.jsonc`](project.example.jsonc): every field, with made-up data and a comment on each. Comments (`//`, `/* */`) and trailing commas are allowed. Every key is optional and is merged over the defaults in [`src/lib/project.ts`](src/lib/project.ts):
 
 | Key | What it holds |
 |---|---|
