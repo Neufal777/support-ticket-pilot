@@ -54,7 +54,7 @@ It is a single-user tool: one person, one machine, that person's own Jira, GitHu
 **Then:**
 
 ```bash
-git clone https://github.com/Neufal777/ticket-pilot-01.git ticket-pilot && cd ticket-pilot
+git clone https://github.com/Neufal777/support-ticket-pilot.git ticket-pilot && cd ticket-pilot
 npm install
 
 # 1. Describe your team: start from the commented example, keep it outside the repo
